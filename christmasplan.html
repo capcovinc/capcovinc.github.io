@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CHRISTMAS TASHI PLAN (SHRIYA)</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent-red: #f85149;
+      --accent-green: #3fb950;
+      --accent-gold: #d29922;
+      --accent-blue: #58a6ff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 2rem 1rem;
+      overflow-x: hidden;
+    }
+
+    .snow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 640px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.75rem;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    header {
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+
+    h1 {
+      font-size: 1.55rem;
+      letter-spacing: 0.5px;
+      background: linear-gradient(90deg, var(--accent-red), var(--accent-gold), var(--accent-green));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+    }
+
+    .sync-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+      background: #0d1117;
+      border: 1px solid var(--border);
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 0.75rem;
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+
+    .sync-dot.ok { background: var(--accent-green); }
+    .sync-dot.busy { background: var(--accent-gold); }
+    .sync-dot.err { background: var(--accent-red); }
+
+    .progress-wrap {
+      margin-top: 0.35rem;
+    }
+
+    .progress-text {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 0.4rem;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 10px;
+      background: #21262d;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-red), var(--accent-green));
+      transition: width 0.25s ease;
+    }
+
+    ul.checklist {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.85rem;
+      padding: 0.85rem 1rem;
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+      user-select: none;
+    }
+
+    .item:hover {
+      border-color: var(--accent-blue);
+    }
+
+    .item input[type="checkbox"] {
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      min-width: 22px;
+      border: 2px solid var(--muted);
+      border-radius: 6px;
+      margin-top: 2px;
+      display: grid;
+      place-content: center;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .item input[type="checkbox"]:checked {
+      background: var(--accent-green);
+      border-color: var(--accent-green);
+    }
+
+    .item input[type="checkbox"]:checked::after {
+      content: "✓";
+      color: #0d1117;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .item-content {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .item-title {
+      font-size: 1rem;
+      font-weight: 600;
+      transition: color 0.15s ease;
+    }
+
+    .item-sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .item.done .item-title {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .actions {
+      margin-top: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    button {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    button.sync-btn:hover {
+      color: var(--accent-blue);
+      border-color: var(--accent-blue);
+    }
+
+    button.reset-btn:hover {
+      color: var(--accent-red);
+      border-color: var(--accent-red);
+    }
+  </style>
+</head>
+<body>
+  <canvas class="snow" id="snow"></canvas>
+
+  <div class="container">
+    <header>
+      <h1>🎄 CHRISTMAS TASHI PLAN (SHRIYA) 🎁</h1>
+      <div class="sync-bar">
+        <span class="sync-dot" id="sync-dot"></span>
+        <span id="sync-text">Initializing...</span>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-text">
+          <span id="status-label">Holiday Progress</span>
+          <span id="count-label">0 / 14 completed</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+    </header>
+
+    <ul class="checklist" id="checklist"></ul>
+
+    <div class="actions">
+      <button class="sync-btn" id="refresh-btn">↻ Refresh from JSONBin</button>
+      <button class="reset-btn" id="reset-btn">Reset Checklist</button>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. PASTE YOUR JSONBIN CREDENTIALS HERE
+    // ==========================================
+    const JSONBIN_CONFIG = {
+      binId: "6b0ca44e75de94618d356a15",
+      apiKey: "$2a$10$uWvMfyRljPC4Nu1/iNReA.TlgxOqPncpoAnO7kIil3XIkajIepwS2",
+      baseUrl: "https://api.jsonbin.io/v3/b"
+    };
+
+    const STORAGE_KEY = "christmas_tashi_plan_v1";
+
+    const DEFAULT_PLANS = [
+      { id: "1", title: "Plan #1: Photo shoot", done: false },
+      { id: "2", title: "Plan #2: Christmas feast", done: false },
+      { id: "3", title: "Plan #3: Family massage", done: false },
+      { id: "4", title: "Plan #4: Christmas yes day", done: false },
+      { id: "5", title: "Plan #5: Present trade (family time)", done: false },
+      { id: "6", title: "Plan #6: Dance party", done: false },
+      { id: "7", title: "Plan #7: Movie theater", sub: "Elf on the Shelf or The Christmas Chronicles", done: false },
+      { id: "8", title: "Plan #8: Christmas silliness", sub: "With accessories", done: false },
+      { id: "9", title: "Plan #9: Write letters to Santa", sub: "With actual replies", done: false },
+      { id: "10", title: "Plan #10: Christmas PJ party", done: false },
+      { id: "11", title: "Plan #11: Gingerbread house showdown", done: false },
+      { id: "12", title: "Plan #12: Holiday camp-out", sub: "Keep an eye out to spot Santa!", done: false },
+      { id: "13", title: "Plan #13: Hot chocolate and sundae bar", done: false },
+      { id: "14", title: "Plan #14: Secret missions without getting caught", done: false }
+    ];
+
+    let plans = loadLocalCache();
+
+    const listEl = document.getElementById("checklist");
+    const countLabel = document.getElementById("count-label");
+    const statusLabel = document.getElementById("status-label");
+    const progressFill = document.getElementById("progress-fill");
+    const syncDot = document.getElementById("sync-dot");
+    const syncText = document.getElementById("sync-text");
+
+    function setSyncStatus(state, message) {
+      syncDot.className = `sync-dot ${state}`;
+      syncText.textContent = message;
+    }
+
+    function isConfigured() {
+      return (
+        JSONBIN_CONFIG.binId &&
+        JSONBIN_CONFIG.binId !== "YOUR_BIN_ID" &&
+        JSONBIN_CONFIG.apiKey &&
+        JSONBIN_CONFIG.apiKey !== "YOUR_API_KEY"
+      );
+    }
+
+    function loadLocalCache() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (_) {}
+      return structuredClone(DEFAULT_PLANS);
+    }
+
+    function saveLocalCache() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(plans));
+    }
+
+    async function saveToJsonBin() {
+      saveLocalCache();
+
+      if (!isConfigured()) {
+        setSyncStatus("err", "Local mode only (add JSONBin ID & Key)");
+        return;
+      }
+
+      setSyncStatus("busy", "Saving to JSONBin...");
+      try {
+        const res = await fetch(`${JSONBIN_CONFIG.baseUrl}/${JSONBIN_CONFIG.binId}`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Master-Key": JSONBIN_CONFIG.apiKey
+          },
+          body: JSON.stringify({
+            title: "CHRISTMAS TASHI PLAN (SHRIYA)",
+            updatedAt: new Date().toISOString(),
+            plans
+          })
+        });
+
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        setSyncStatus("ok", "Synced with JSONBin");
+      } catch (err) {
+        console.error(err);
+        setSyncStatus("err", "JSONBin save failed (saved locally)");
+      }
+    }
+
+    async function loadFromJsonBin() {
+      if (!isConfigured()) {
+        setSyncStatus("err", "Local mode only (add JSONBin ID & Key)");
+        return;
+      }
+
+      setSyncStatus("busy", "Loading from JSONBin...");
+      try {
+        const res = await fetch(`${JSONBIN_CONFIG.baseUrl}/${JSONBIN_CONFIG.binId}/latest`, {
+          headers: {
+            "X-Master-Key": JSONBIN_CONFIG.apiKey
+          }
+        });
+
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        if (Array.isArray(data.record?.plans) && data.record.plans.length > 0) {
+          plans = data.record.plans;
+          saveLocalCache();
+          render();
+          setSyncStatus("ok", "Synced with JSONBin");
+        } else {
+          // Bin exists but doesn't have the plans array yet—initialize it
+          await saveToJsonBin();
+        }
+      } catch (err) {
+        console.error(err);
+        setSyncStatus("err", "Offline / JSONBin load failed");
+      }
+    }
+
+    function updateProgress() {
+      const doneCount = plans.filter(p => p.done).length;
+      const pct = Math.round((doneCount / plans.length) * 100);
+      countLabel.textContent = `${doneCount} / ${plans.length} completed`;
+      progressFill.style.width = `${pct}%`;
+      statusLabel.textContent =
+        doneCount === plans.length
+          ? "🎉 All 14 Christmas Plans Complete!"
+          : "Holiday Progress";
+    }
+
+    function render() {
+      listEl.innerHTML = "";
+      plans.forEach((plan, index) => {
+        const li = document.createElement("li");
+        li.className = `item ${plan.done ? "done" : ""}`;
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = !!plan.done;
+
+        const content = document.createElement("div");
+        content.className = "item-content";
+
+        const title = document.createElement("span");
+        title.className = "item-title";
+        title.textContent = plan.title;
+        content.appendChild(title);
+
+        if (plan.sub) {
+          const sub = document.createElement("span");
+          sub.className = "item-sub";
+          sub.textContent = plan.sub;
+          content.appendChild(sub);
+        }
+
+        li.addEventListener("click", (e) => {
+          if (e.target !== checkbox) checkbox.checked = !checkbox.checked;
+          plans[index].done = checkbox.checked;
+          li.classList.toggle("done", checkbox.checked);
+          updateProgress();
+          saveToJsonBin();
+        });
+
+        li.appendChild(checkbox);
+        li.appendChild(content);
+        listEl.appendChild(li);
+      });
+      updateProgress();
+    }
+
+    document.getElementById("refresh-btn").addEventListener("click", loadFromJsonBin);
+
+    document.getElementById("reset-btn").addEventListener("click", () => {
+      plans = structuredClone(DEFAULT_PLANS);
+      render();
+      saveToJsonBin();
+    });
+
+    // Initial render + fetch latest from JSONBin
+    render();
+    loadFromJsonBin();
+
+    // Subtle snowfall background
+    const canvas = document.getElementById("snow");
+    const ctx = canvas.getContext("2d");
+    let w = (canvas.width = window.innerWidth);
+    let h = (canvas.height = window.innerHeight);
+    window.addEventListener("resize", () => {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+    });
+
+    const flakes = Array.from({ length: 65 }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      r: Math.random() * 2.5 + 1,
+      d: Math.random() * 1 + 0.4
+    }));
+
+    function drawSnow() {
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.45)";
+      ctx.beginPath();
+      flakes.forEach(f => {
+        ctx.moveTo(f.x, f.y);
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        f.y += f.d;
+        f.x += Math.sin(f.y * 0.01) * 0.4;
+        if (f.y > h) {
+          f.y = -5;
+          f.x = Math.random() * w;
+        }
+      });
+      ctx.fill();
+      requestAnimationFrame(drawSnow);
+    }
+    drawSnow();
+  </script>
+</body>
+</html>
