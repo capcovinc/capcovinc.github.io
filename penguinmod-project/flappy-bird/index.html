@@ -1,6 +1,8 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Flappy Bird - Dev Notes</title>
     <style>
       .verify-dev {
@@ -10,7 +12,7 @@
         left: 0;
         width: 100%;
         height: 100%;
-        background: rgba(0, 0, 0, 0.5);
+        background: rgba(0, 0, 0, 0.55);
         justify-content: center;
         align-items: center;
         z-index: 1000;
@@ -27,7 +29,7 @@
         text-align: center;
         max-width: 380px;
         width: 90%;
-        font-family: sans-serif;
+        font-family: Arial, sans-serif;
         box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
       }
 
@@ -57,19 +59,24 @@
         margin-top: 8px;
       }
 
-      /* Blur background while popup is active */
-      body:has(.verify-dev:not(.hidden)) > :not(#verify-dev) {
+      /* Blur and block interaction with the page while popup is open */
+      body.quiz-locked > :not(#verify-dev) {
         filter: blur(10px);
         pointer-events: none;
         user-select: none;
       }
     </style>
   </head>
-  <body>
+  <body class="quiz-locked">
     <h1>Flappy Bird - Dev Notes</h1>
     <p>Release 1.0: Just released the game! Fixing touch sensitivity.</p>
-    <br>
-    <p>If you have any ideas, please email me at <a href="mailto:244109309+capcovinc@users.noreply.github.com">244109309+capcovinc@users.noreply.github.com</a>.</p>
+    <br />
+    <p>
+      If you have any ideas, please email me at
+      <a href="mailto:244109309+capcovinc@users.noreply.github.com"
+        >244109309+capcovinc@users.noreply.github.com</a
+      >.
+    </p>
 
     <script>
       const verifyDev = document.createElement("div");
@@ -80,9 +87,9 @@
           <h2>Verify you're a dev</h2>
           <p>What does <code>typeof null</code> evaluate to in JavaScript?</p>
           <div class="quiz-options">
-            <button data-answer="wrong">"null"</button>
-            <button data-answer="correct">"object"</button>
-            <button data-answer="wrong">"undefined"</button>
+            <button type="button" data-answer="wrong">"null"</button>
+            <button type="button" data-answer="correct">"object"</button>
+            <button type="button" data-answer="wrong">"undefined"</button>
           </div>
           <p id="quiz-feedback"></p>
         </div>
@@ -95,7 +102,10 @@
           if (btn.dataset.answer === "correct") {
             feedback.style.color = "#198754";
             feedback.textContent = "Verified! Unlocking dev notes...";
-            setTimeout(() => verifyDev.classList.add("hidden"), 500);
+            setTimeout(() => {
+              verifyDev.classList.add("hidden");
+              document.body.classList.remove("quiz-locked");
+            }, 500);
           } else {
             feedback.style.color = "#dc3545";
             feedback.textContent = "Not quite — try again.";
