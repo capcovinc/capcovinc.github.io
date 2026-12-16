@@ -213,7 +213,8 @@
       transition: color 0.15s, border-color 0.15s;
     }
 
-    button.sync-btn:hover {
+    button.sync-btn:hover,
+    button.raw-btn:hover {
       color: var(--accent-blue);
       border-color: var(--accent-blue);
     }
@@ -221,6 +222,56 @@
     button.reset-btn:hover {
       color: var(--accent-red);
       border-color: var(--accent-red);
+    }
+
+    /* #raw mode styles */
+    body.raw-mode {
+      background: #ffffff;
+      color: #000000;
+      font-family: monospace;
+      display: block;
+      padding: 1.5rem;
+    }
+
+    body.raw-mode .snow,
+    body.raw-mode .container {
+      display: none;
+    }
+
+    #raw-view {
+      display: none;
+      max-width: 720px;
+      line-height: 1.6;
+    }
+
+    body.raw-mode #raw-view {
+      display: block;
+    }
+
+    #raw-view h1 {
+      background: none;
+      -webkit-text-fill-color: initial;
+      color: #000;
+      font-size: 1.25rem;
+      margin-bottom: 0.5rem;
+    }
+
+    #raw-view .raw-meta {
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+    }
+
+    #raw-view ul {
+      list-style: none;
+      margin-bottom: 1.25rem;
+    }
+
+    #raw-view li {
+      padding: 0.2rem 0;
+    }
+
+    #raw-view a {
+      color: #0969da;
     }
   </style>
 </head>
@@ -249,13 +300,17 @@
 
     <div class="actions">
       <button class="sync-btn" id="refresh-btn">↻ Refresh from JSONBin</button>
+      <button class="raw-btn" id="raw-btn">#raw View</button>
       <button class="reset-btn" id="reset-btn">Reset Checklist</button>
     </div>
   </div>
 
+  <!-- Minimal #raw view container -->
+  <main id="raw-view"></main>
+
   <script>
     // ==========================================
-    // 1. PASTE YOUR JSONBIN CREDENTIALS HERE
+    // 1. JSONBIN CREDENTIALS
     // ==========================================
     const JSONBIN_CONFIG = {
       binId: "6b0ca44e75de94618d356a15",
@@ -283,8 +338,10 @@
     ];
 
     let plans = loadLocalCache();
+    let currentSyncText = "Initializing...";
 
     const listEl = document.getElementById("checklist");
+    const rawViewEl = document.getElementById("raw-view");
     const countLabel = document.getElementById("count-label");
     const statusLabel = document.getElementById("status-label");
     const progressFill = document.getElementById("progress-fill");
@@ -292,8 +349,10 @@
     const syncText = document.getElementById("sync-text");
 
     function setSyncStatus(state, message) {
+      currentSyncText = message;
       syncDot.className = `sync-dot ${state}`;
       syncText.textContent = message;
+      if (window.location.hash === "#raw") renderRaw();
     }
 
     function isConfigured() {
@@ -374,7 +433,6 @@
           render();
           setSyncStatus("ok", "Synced with JSONBin");
         } else {
-          // Bin exists but doesn't have the plans array yet—initialize it
           await saveToJsonBin();
         }
       } catch (err) {
@@ -392,6 +450,55 @@
         doneCount === plans.length
           ? "🎉 All 14 Christmas Plans Complete!"
           : "Holiday Progress";
+    }
+
+    function renderRaw() {
+      const doneCount = plans.filter(p => p.done).length;
+      rawViewEl.innerHTML = "";
+
+      const h1 = document.createElement("h1");
+      h1.textContent = "CHRISTMAS TASHI PLAN (SHRIYA)";
+
+      const meta = document.createElement("p");
+      meta.className = "raw-meta";
+      meta.textContent = `Progress: ${doneCount}/${plans.length} | Status: ${currentSyncText}`;
+
+      const ul = document.createElement("ul");
+      plans.forEach((plan, index) => {
+        const li = document.createElement("li");
+        const label = document.createElement("label");
+        label.style.cursor = "pointer";
+
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = !!plan.done;
+        cb.style.marginRight = "0.5rem";
+        cb.addEventListener("change", () => {
+          plans[index].done = cb.checked;
+          render();
+          saveToJsonBin();
+        });
+
+        const text = document.createTextNode(
+          plan.sub ? `${plan.title} — ${plan.sub}` : plan.title
+        );
+
+        label.appendChild(cb);
+        label.appendChild(text);
+        li.appendChild(label);
+        ul.appendChild(li);
+      });
+
+      const backLink = document.createElement("a");
+      backLink.href = "#";
+      backLink.textContent = "[Back to full UI]";
+      backLink.addEventListener("click", (e) => {
+        e.preventDefault();
+        history.replaceState(null, "", window.location.pathname + window.location.search);
+        applyHashMode();
+      });
+
+      rawViewEl.append(h1, meta, ul, backLink);
     }
 
     function render() {
@@ -432,7 +539,20 @@
         listEl.appendChild(li);
       });
       updateProgress();
+      if (window.location.hash === "#raw") renderRaw();
     }
+
+    function applyHashMode() {
+      const isRaw = window.location.hash === "#raw";
+      document.body.classList.toggle("raw-mode", isRaw);
+      if (isRaw) renderRaw();
+    }
+
+    window.addEventListener("hashchange", applyHashMode);
+
+    document.getElementById("raw-btn").addEventListener("click", () => {
+      window.location.hash = "#raw";
+    });
 
     document.getElementById("refresh-btn").addEventListener("click", loadFromJsonBin);
 
@@ -442,8 +562,9 @@
       saveToJsonBin();
     });
 
-    // Initial render + fetch latest from JSONBin
+    // Initial render + hash check + fetch latest from JSONBin
     render();
+    applyHashMode();
     loadFromJsonBin();
 
     // Subtle snowfall background
@@ -464,20 +585,22 @@
     }));
 
     function drawSnow() {
-      ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = "rgba(255, 255, 255, 0.45)";
-      ctx.beginPath();
-      flakes.forEach(f => {
-        ctx.moveTo(f.x, f.y);
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        f.y += f.d;
-        f.x += Math.sin(f.y * 0.01) * 0.4;
-        if (f.y > h) {
-          f.y = -5;
-          f.x = Math.random() * w;
-        }
-      });
-      ctx.fill();
+      if (!document.body.classList.contains("raw-mode")) {
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.45)";
+        ctx.beginPath();
+        flakes.forEach(f => {
+          ctx.moveTo(f.x, f.y);
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          f.y += f.d;
+          f.x += Math.sin(f.y * 0.01) * 0.4;
+          if (f.y > h) {
+            f.y = -5;
+            f.x = Math.random() * w;
+          }
+        });
+        ctx.fill();
+      }
       requestAnimationFrame(drawSnow);
     }
     drawSnow();
