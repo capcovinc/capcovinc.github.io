@@ -224,7 +224,7 @@
       border-color: var(--accent-red);
     }
 
-    /* #raw mode styles */
+    /* ?raw=true mode styles */
     body.raw-mode {
       background: #ffffff;
       color: #000000;
@@ -296,22 +296,35 @@
       </div>
     </header>
 
-    <ul class="checklist" id="checklist"></ul>
+    <!-- Static HTML fallback (overwritten automatically by JS + JSONBin) -->
+    <ul class="checklist" id="checklist">
+      <li class="item"><input type="checkbox" /><div class="item-content"><span class="item-title">Plan #1: Photo shoot</span></div></li>
+      <li class="item"><input type="checkbox" /><div class="item-content"><span class="item-title">Plan #2: Christmas feast</span></div></li>
+      <li class="item"><input type="checkbox" /><div class="item-content"><span class="item-title">Plan #3: Family massage</span></div></li>
+      <li class="item"><input type="checkbox" /><div class="item-content"><span class="item-title">Plan #4: Christmas yes day</span></div></li>
+      <li class="item"><input type="checkbox" /><div class="item-content"><span class="item-title">Plan #5: Present trade (family time)</span></div></li>
+      <li class="item"><input type="checkbox" /><div class="item-content"><span class="item-title">Plan #6: Dance party</span></div></li>
+      <li class="item"><input type="checkbox" /><div class="item-content"><span class="item-title">Plan #7: Movie theater</span><span class="item-sub">Elf on the Shelf or The Christmas Chronicles</span></div></li>
+      <li class="item"><input type="checkbox" /><div class="item-content"><span class="item-title">Plan #8: Christmas silliness</span><span class="item-sub">With accessories</span></div></li>
+      <li class="item"><input type="checkbox" /><div class="item-content"><span class="item-title">Plan #9: Write letters to Santa</span><span class="item-sub">With actual replies</span></div></li>
+      <li class="item"><input type="checkbox" /><div class="item-content"><span class="item-title">Plan #10: Christmas PJ party</span></div></li>
+      <li class="item"><input type="checkbox" /><div class="item-content"><span class="item-title">Plan #11: Gingerbread house showdown</span></div></li>
+      <li class="item"><input type="checkbox" /><div class="item-content"><span class="item-title">Plan #12: Holiday camp-out</span><span class="item-sub">Keep an eye out to spot Santa!</span></div></li>
+      <li class="item"><input type="checkbox" /><div class="item-content"><span class="item-title">Plan #13: Hot chocolate and sundae bar</span></div></li>
+      <li class="item"><input type="checkbox" /><div class="item-content"><span class="item-title">Plan #14: Secret missions without getting caught</span></div></li>
+    </ul>
 
     <div class="actions">
       <button class="sync-btn" id="refresh-btn">↻ Refresh from JSONBin</button>
-      <button class="raw-btn" id="raw-btn">#raw View</button>
+      <button class="raw-btn" id="raw-btn">?raw=true</button>
       <button class="reset-btn" id="reset-btn">Reset Checklist</button>
     </div>
   </div>
 
-  <!-- Minimal #raw view container -->
+  <!-- Minimal ?raw=true view container -->
   <main id="raw-view"></main>
 
   <script>
-    // ==========================================
-    // 1. JSONBIN CREDENTIALS
-    // ==========================================
     const JSONBIN_CONFIG = {
       binId: "6b0ca44e75de94618d356a15",
       apiKey: "$2a$10$uWvMfyRljPC4Nu1/iNReA.TlgxOqPncpoAnO7kIil3XIkajIepwS2",
@@ -348,11 +361,27 @@
     const syncDot = document.getElementById("sync-dot");
     const syncText = document.getElementById("sync-text");
 
+    function isRawQuery() {
+      const params = new URLSearchParams(window.location.search);
+      return params.get("raw") === "true";
+    }
+
+    function setRawQuery(enabled) {
+      const url = new URL(window.location.href);
+      if (enabled) {
+        url.searchParams.set("raw", "true");
+      } else {
+        url.searchParams.delete("raw");
+      }
+      history.replaceState(null, "", url.toString());
+      applyQueryMode();
+    }
+
     function setSyncStatus(state, message) {
       currentSyncText = message;
       syncDot.className = `sync-dot ${state}`;
       syncText.textContent = message;
-      if (window.location.hash === "#raw") renderRaw();
+      if (isRawQuery()) renderRaw();
     }
 
     function isConfigured() {
@@ -490,12 +519,11 @@
       });
 
       const backLink = document.createElement("a");
-      backLink.href = "#";
+      backLink.href = "?";
       backLink.textContent = "[Back to full UI]";
       backLink.addEventListener("click", (e) => {
         e.preventDefault();
-        history.replaceState(null, "", window.location.pathname + window.location.search);
-        applyHashMode();
+        setRawQuery(false);
       });
 
       rawViewEl.append(h1, meta, ul, backLink);
@@ -539,19 +567,19 @@
         listEl.appendChild(li);
       });
       updateProgress();
-      if (window.location.hash === "#raw") renderRaw();
+      if (isRawQuery()) renderRaw();
     }
 
-    function applyHashMode() {
-      const isRaw = window.location.hash === "#raw";
+    function applyQueryMode() {
+      const isRaw = isRawQuery();
       document.body.classList.toggle("raw-mode", isRaw);
       if (isRaw) renderRaw();
     }
 
-    window.addEventListener("hashchange", applyHashMode);
+    window.addEventListener("popstate", applyQueryMode);
 
     document.getElementById("raw-btn").addEventListener("click", () => {
-      window.location.hash = "#raw";
+      setRawQuery(true);
     });
 
     document.getElementById("refresh-btn").addEventListener("click", loadFromJsonBin);
@@ -562,9 +590,8 @@
       saveToJsonBin();
     });
 
-    // Initial render + hash check + fetch latest from JSONBin
     render();
-    applyHashMode();
+    applyQueryMode();
     loadFromJsonBin();
 
     // Subtle snowfall background
