@@ -1,205 +1,53 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>How to write music?</title>
-  <style>
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
+<button id="back-btn" class="back-btn" type="button" aria-label="Back">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M11 4L3 12l8 8v-5h9V9h-9V4z" />
+  </svg>
+</button>
+
+<style>
+  .back-btn {
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border-radius: 50%;
+    border: 3px solid #0b0b0b;
+    background:
+      radial-gradient(ellipse 70% 45% at 50% 22%, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.14) 65%, transparent 100%),
+      linear-gradient(180deg, #7c7c7c 0%, #4e4e4e 52%, #2c2c2c 100%);
+    box-shadow:
+      inset 0 1px 2px rgba(255, 255, 255, 0.45),
+      0 2px 5px rgba(0, 0, 0, 0.55);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .back-btn svg {
+    width: 26px;
+    height: 26px;
+    fill: #e6e6e6;
+    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45));
+    transform: translateX(-1px);
+  }
+
+  .back-btn:hover {
+    filter: brightness(1.1);
+  }
+
+  .back-btn:active {
+    transform: scale(0.96);
+  }
+</style>
+
+<script>
+  document.getElementById("back-btn").addEventListener("click", () => {
+    const payload = { source: "penguinpiano-help", action: "close" };
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage(payload, "*");
     }
-
-    html, body {
-      width: 100%;
-      height: 100%;
+    if (window.top && window.top !== window && window.top !== window.parent) {
+      window.top.postMessage(payload, "*");
     }
-
-    body {
-      font-family: "Segoe UI Variable Display", "Segoe UI", Arial, Helvetica, sans-serif;
-      background: linear-gradient(180deg, #0039d6 0%, #00217a 42%, #001038 78%, #000921 100%);
-      background-attachment: fixed;
-      color: #ffffff;
-      display: flex;
-      flex-direction: column;
-      border-top: 3px solid #00a2ff;
-      border-bottom: 3px solid #000514;
-      min-height: 100vh;
-    }
-
-    /* Header Bar */
-    .header {
-      position: relative;
-      height: 76px;
-      width: 100%;
-      display: flex;
-      align-items: center;
-      background: linear-gradient(180deg, #fcfcfc 0%, #dcdcdc 48%, #a6a6a6 78%, #4b4b4b 100%);
-      border-bottom: 2px solid #222;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
-      flex-shrink: 0;
-    }
-
-    .help-badge {
-      width: 68px;
-      height: 100%;
-      border-radius: 0 38px 38px 0;
-      background: linear-gradient(180deg, #00b8ff 0%, #0077e6 42%, #003799 78%, #001b52 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #ffffff;
-      font-size: 50px;
-      font-weight: 500;
-      line-height: 1;
-      flex-shrink: 0;
-      box-shadow: inset -1px 0 3px rgba(255, 255, 255, 0.3), 1px 0 3px rgba(0, 0, 0, 0.4);
-      user-select: none;
-    }
-
-    .help-badge span {
-      transform: translateX(-4px);
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
-    }
-
-    .header-title {
-      color: #000000;
-      font-size: 36px;
-      font-weight: 400;
-      margin-left: 14px;
-      letter-spacing: -0.4px;
-    }
-
-    .back-btn {
-      margin-left: auto;
-      margin-right: 16px;
-      padding: 8px 18px;
-      border-radius: 6px;
-      border: 1px solid #003799;
-      background: linear-gradient(180deg, #3da9ff 0%, #0066cc 100%);
-      color: #ffffff;
-      font-family: inherit;
-      font-size: 16px;
-      font-weight: 600;
-      cursor: pointer;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
-    }
-
-    .back-btn:hover {
-      filter: brightness(1.08);
-    }
-
-    .back-btn:active {
-      transform: translateY(1px);
-    }
-
-    /* Main Content Area */
-    .content-area {
-      flex: 1;
-      width: 100%;
-      padding: 14px 24px 24px 16px;
-    }
-
-    .text-content {
-      width: 100%;
-      color: #ffffff;
-      font-size: 20px;
-      line-height: 1.3;
-      letter-spacing: -0.25px;
-      font-weight: 400;
-    }
-
-    .text-content p {
-      margin: 0;
-    }
-
-    .text-content a {
-      color: #7ad0ff;
-      text-decoration: underline;
-    }
-
-    .text-content .spacer {
-      height: 1.2em;
-    }
-
-    @media (max-width: 720px) {
-      .header {
-        height: 58px;
-      }
-
-      .help-badge {
-        width: 52px;
-        font-size: 38px;
-      }
-
-      .header-title {
-        font-size: 24px;
-      }
-
-      .back-btn {
-        padding: 6px 12px;
-        font-size: 14px;
-        margin-right: 10px;
-      }
-
-      .content-area {
-        padding: 12px 16px;
-      }
-
-      .text-content {
-        font-size: 16px;
-      }
-    }
-  </style>
-</head>
-<body>
-  <div class="header">
-    <div class="help-badge"><span>?</span></div>
-    <div class="header-title">How to write music?</div>
-    <button id="back-btn" class="back-btn" type="button">Back</button>
-  </div>
-
-  <div class="content-area">
-    <div class="text-content">
-      <p>Writing music in PenguinPiano is actually simple.</p>
-      <div class="spacer"></div>
-      <p>Each symbol on the piano represents a note. Click the save button, and type symbols in the text area</p>
-      <p>to play notes sequentially.</p>
-      <p>Example: "t" plays the middle C note.</p>
-      <p>To play multiple notes at once, wrap them in square brackets.</p>
-      <p>Example: "[135]" makes a C major chord.</p>
-      <p>Type space for a 0.1 second rest.</p>
-      <div class="spacer"></div>
-      <p>If you make a good song, it will possibly be featured in the next update!</p>
-      <p>You can also upload the code in a .pnpi file (for example, mysong.pnpi).</p>
-      <div class="spacer"></div>
-      <p>HOW TO GET YOUR SONG FEATURED:</p>
-      <p>Submit your code as an attachment or the content body via email to 244109309+capcovinc@users.</p>
-      <p>noreply.github.com and make sure it has a version number. This makes it possible for me to</p>
-      <p>know when to update the code. Note: You have to reply to your email if you want to update the song.</p>
-      <p>If your project gets 12 or more votes, it will go in the song library!</p>
-      <div class="spacer"></div>
-      <p>HOW TO VOTE ON A SONG</p>
-      <p>Click <a href="songs.html">here</a> to vote on your favorite song then click "Vote" once it is in the page. Some</p>
-      <p>tracks may need some time. Then, if the project gets 12 or more votes, it will go in the song library!</p>
-    </div>
-  </div>
-
-  <script>
-    const TARGET_ORIGIN = "https://capcovinc.github.io";
-
-    function requestClose() {
-      const payload = { source: "penguinpiano-help", action: "close" };
-      if (window.parent && window.parent !== window) {
-        window.parent.postMessage(payload, "*");
-        try {
-          window.parent.postMessage(payload, TARGET_ORIGIN);
-        } catch (_) {}
-      }
-    }
-
-    document.getElementById("back-btn").addEventListener("click", requestClose);
-  </script>
-</body>
-</html>
+  });
+</script>
