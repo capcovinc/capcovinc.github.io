@@ -169,10 +169,11 @@
       border-right: none;
     }
 
-    .songs-table th:nth-child(1) { width: 105px; }
-    .songs-table th:nth-child(2) { width: 210px; }
+    .songs-table th:nth-child(1) { width: 100px; }
+    .songs-table th:nth-child(2) { width: 195px; }
     .songs-table th:nth-child(3) { width: 145px; text-align: center; }
-    .songs-table th:nth-child(4) { width: auto; }
+    .songs-table th:nth-child(4) { width: 145px; text-align: center; }
+    .songs-table th:nth-child(5) { width: auto; }
 
     .songs-table td {
       padding: 10px 12px;
@@ -204,7 +205,7 @@
       border-bottom: none;
     }
 
-    .like-cell {
+    .like-cell, .pnpi-cell {
       text-align: center;
       white-space: nowrap;
     }
@@ -218,7 +219,7 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .like-btn {
+    .like-btn, .pnpi-btn {
       padding: 5px 10px;
       border-radius: 5px;
       border: 1px solid #00398f;
@@ -231,11 +232,11 @@
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 1px 3px rgba(0, 0, 0, 0.4);
     }
 
-    .like-btn:hover {
+    .like-btn:hover, .pnpi-btn:hover {
       filter: brightness(1.1);
     }
 
-    .like-btn:active {
+    .like-btn:active, .pnpi-btn:active {
       transform: translateY(1px);
     }
 
@@ -272,7 +273,7 @@
       }
 
       table.songs-table {
-        min-width: 680px;
+        min-width: 820px;
         font-size: 13px;
       }
     }
@@ -303,42 +304,49 @@
             <th>Artist</th>
             <th>Song Name</th>
             <th>Like</th>
-            <th>Song Code</th>
+            <th>Code (PNPI)</th>
+            <th>Code (Raw)</th>
           </tr>
           <tr>
             <td>Lyman</td>
             <td>HOME - Resonance</td>
             <td class="like-cell"><span class="like-count">0</span> <button class="like-btn" onclick="like(this)">Like Song</button></td>
+            <td class="pnpi-cell"><button class="pnpi-btn" type="button" onclick="downloadPnpi(this)">Download PNPI</button></td>
             <td>[4WtYO]  [4WtYO]  [4WtYO] [%tYoP]  [%tYoP]  [8YoPs]  [8YoPs]  [8YoPs]  [8YoPs]  [8YoPs]  [8YoPs]  [4iOsD]  [4iOsD]  [4iOsD] [^TiOP]  [^TiOP]  [%tYoO]  [%tYoO]  [%tYoO]  [%tYoO]  [%tYoO]  [%tYoO]  [4YiOs]  [4YiOs]  [4YiOs] [%tYoO]  [%tYoO]  [8YioP]  [8YioP]  [8YioP]  [8YioP]  [8YioP]  [8YioP]  [4WtYO]  [4WtYO]  [4WtYO] [^TioO]  [^TioO]  [%tYio]  [%tYio]  [%tYio]  [%tYio]  [%tYio]  [%tYio]</td>
           </tr>
           <tr>
             <td>Lyman</td>
             <td>Microsoft - Windows XP Startup Sound</td>
             <td class="like-cell"><span class="like-count">0</span> <button class="like-btn" onclick="like(this)">Like Song</button></td>
+            <td class="pnpi-cell"><button class="pnpi-btn" type="button" onclick="downloadPnpi(this)">Download PNPI</button></td>
             <td>[Z4q][4q][4q][D4q][J4q][4q][HO%W][%W][DY%W][%W][Z%W][%W][@(PBJ]</td>
           </tr>
           <tr>
             <td>Lyman</td>
             <td>Beethoven - Fur Elise recreated from memory</td>
             <td class="like-cell"><span class="like-count">0</span> <button class="like-btn" onclick="like(this)">Like Song</button></td>
+            <td class="pnpi-cell"><button class="pnpi-btn" type="button" onclick="downloadPnpi(this)">Download PNPI</button></td>
             <td>f D f D f a d s [p6] 0 e t u p [a3] 0 W u O a [s6] 0 e u f D f D f a d s [p6] 0 e t u p [a3] 0 W u s a [p6] 0 e   f D f D f a d s [p6] 0 e t u p [a3] 0 W u O a [s6] 0 e u f D f D f a d s [p6] 0 e t u p [a3] 0 W u s a [p6] 0 e a s d [f8] w t o g f [d5] w r i f d [s6] 0 e u d s [a3] 0 [Wu] u f f x D f D f D f D f D f a d s [p6] 0 e t u p [a3] 0 W u O a [s6] 0 e u f D f D f a d s [p6] 0 e t u p [a3] 0 W u s a [p6] 0 e</td>
           </tr>
           <tr>
             <td>Lyman</td>
             <td>The Caretaker - Libet's Delay (A.K.A the still water song)</td>
             <td class="like-cell"><span class="like-count">0</span> <button class="like-btn" onclick="like(this)">Like Song</button></td>
+            <td class="pnpi-cell"><button class="pnpi-btn" type="button" onclick="downloadPnpi(this)">Download PNPI</button></td>
             <td>I  I[9Qey]  [9Qey]    [9Qrya]  [9Qrya]    [9wroadG]  [9wroadG]  [0eTopS]  [0eTopS]       [QeTpSf]  [QeTpSf]  [9qWiOa]  [9qWiOa]    [0wroad]  [0wroad]    [*QeIpS]  [*QeIpS]</td>
           </tr>
           <tr>
             <td>Lyman</td>
             <td>G Minor Bach (Piano Tiles 2)</td>
             <td class="like-cell"><span class="like-count">0</span> <button class="like-btn" onclick="like(this)">Like Song</button></td>
+            <td class="pnpi-cell"><button class="pnpi-btn" type="button" onclick="downloadPnpi(this)">Download PNPI</button></td>
             <td>[5P]y[9t]y[wE]y[t9]y[5P]y[9t]y[wE]y[t9]y[1P]Y[5y]Y[8E]Y[5y]Y[1P]Y[5y]Y[8E]Y[5y]Y[4p]t[8E]t[qe]t[8E]t[4p]t[8E]t[qe]t[8E]t[^p]y[qt]y[EE]y[qt]y[^p]y[qt]y[EE]y[qt]y[@o]Y[^y]Y[(E]Y[^y]Y[@o]Y[^y]Y[(E]Y[^y]Y[6p]Y[(y]Y[et]Y[(y]Y[6p]Y[(y]Y[et]Y[(y]Y[2p]o[6I]o[9y]o[6I]o[2p]o[6I]o[9y]o[6I]o[5P]o[9I]o[wy]o[9I]o[5P]o[9I]o[wp]o[9I]o</td>
           </tr>
           <tr>
             <td>Lyman</td>
             <td>LYMAN</td>
             <td class="like-cell"><span class="like-count">0</span> <button class="like-btn" onclick="like(this)">Like Song</button></td>
+            <td class="pnpi-cell"><button class="pnpi-btn" type="button" onclick="downloadPnpi(this)">Download PNPI</button></td>
             <td>[lgpaseu7q1][hlgdoryeu801][jlgpasdoteu91][klgdoeu91][lgdoeu912345]</td>
           </tr>
         </table>
@@ -359,6 +367,31 @@
 
     const BIN_URL = `${JSONBIN_CONFIG.baseUrl}/${JSONBIN_CONFIG.binId}`;
     let binState = { likes: {}, votes: {} };
+
+    function sanitizeFilenamePart(value) {
+      return value.replace(/[\\/:*?"<>|]+/g, "_").trim() || "song";
+    }
+
+    function downloadPnpi(btn) {
+      const row = btn && btn.closest ? btn.closest("tr") : null;
+      if (!row) return;
+      const cells = row.querySelectorAll("td");
+      if (cells.length < 5) return;
+
+      const songName = cells[1].textContent.trim();
+      const rawCode = cells[4].textContent;
+      const fileName = `${sanitizeFilenamePart(songName)}.pnpi`;
+
+      const blob = new Blob([rawCode], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
 
     function getSongKey(el) {
       const row = el && el.closest ? el.closest("tr") : null;
