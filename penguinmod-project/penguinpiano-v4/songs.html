@@ -357,66 +357,66 @@
     </div>
   </div>
 
-  <script>
-    const TARGET_ORIGIN = "https://capcovinc.github.io";
-    const JSONBIN_CONFIG = {
-      binId: "6b2856071b791d55a1017b24",
-      apiKey: "$2a$10$uWvMfyRljPC4Nu1/iNReA.TlgxOqPncpoAnO7kIil3XIkajIepwS2",
-      baseUrl: "https://api.jsonbin.io/v3/b"
-    };
+<script>
+  const TARGET_ORIGIN = "https://capcovinc.github.io";
+  const JSONBIN_CONFIG = {
+    binId: "6b2856071b791d55a1017b24",
+    apiKey: "$2a$10$uWvMfyRljPC4Nu1/iNReA.TlgxOqPncpoAnO7kIil3XIkajIepwS2",
+    baseUrl: "https://api.jsonbin.io/v3/b"
+  };
 
-    const BIN_URL = `${JSONBIN_CONFIG.baseUrl}/${JSONBIN_CONFIG.binId}`;
-    let binState = { likes: {}, votes: {} };
+  const BIN_URL = `${JSONBIN_CONFIG.baseUrl}/${JSONBIN_CONFIG.binId}`;
+  let binState = { likes: {}, votes: {} };
+  let isSyncing = false;
+  let syncTimer = null;
 
-    function sanitizeFilenamePart(value) {
-      return value.replace(/[\\/:*?"<>|]+/g, "_").trim() || "song";
-    }
+  function sanitizeFilenamePart(value) {
+    return value.replace(/[\\/:*?"<>|]+/g, "_").trim() || "song";
+  }
 
-    function downloadPnpi(btn) {
-      const row = btn && btn.closest ? btn.closest("tr") : null;
-      if (!row) return;
-      const cells = row.querySelectorAll("td");
-      if (cells.length < 5) return;
+  function downloadPnpi(btn) {
+    const row = btn && btn.closest ? btn.closest("tr") : null;
+    if (!row) return;
+    const cells = row.querySelectorAll("td");
+    if (cells.length < 5) return;
 
-      const songName = cells[1].textContent.trim();
-      const rawCode = cells[4].textContent;
-      const fileName = `${sanitizeFilenamePart(songName)}.pnpi`;
+    const songName = cells[1].textContent.trim();
+    const rawCode = cells[4].textContent;
+    const fileName = `${sanitizeFilenamePart(songName)}.pnpi`;
 
-      const blob = new Blob([rawCode], { type: "text/plain;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = fileName;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }
+    const blob = new Blob([rawCode], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
 
-    function getSongKey(el) {
-      const row = el && el.closest ? el.closest("tr") : null;
-      if (!row) return null;
-      const cells = row.querySelectorAll("td");
-      if (cells.length < 2) return null;
-      const artist = cells[0].textContent.trim();
-      const title = cells[1].textContent.trim();
-      return `${artist} - ${title}`;
-    }
+  function getSongKey(el) {
+    const row = el && el.closest ? el.closest("tr") : null;
+    if (!row) return null;
+    const cells = row.querySelectorAll("td");
+    if (cells.length < 2) return null;
+    const artist = cells[0].textContent.trim();
+    const title = cells[1].textContent.trim();
+    return artist && title ? `${artist} - ${title}` : null;
+  }
 
-    function getAllTableSongKeys() {
-      const keys = [];
-      document.querySelectorAll("table tr").forEach((row) => {
-        const cells = row.querySelectorAll("td");
-        if (cells.length >= 2) {
-          const artist = cells[0].textContent.trim();
-          const title = cells[1].textContent.trim();
-          if (artist && title) keys.push(`${artist} - ${title}`);
-        }
-      });
-      return keys;
-    }
+  function getAllTableSongKeys() {
+    const keys = [];
+    document.querySelectorAll("table tr").forEach((row) => {
+      const key = getSongKey(row);
+      if (key) keys.push(key);
+    });
+    return keys;
+  }
 
-    function renderCounts() {
+  function renderCounts() {
+    isSyncing = true;
+    try {
       document.querySelectorAll("table tr").forEach((row) => {
         const key = getSongKey(row);
         if (!key) return;
@@ -426,114 +426,111 @@
         }
         const voteBtn = row.querySelector('button[onclick*="vote"]');
         if (voteBtn) {
-          const count = binState.votes[key] ?? 0;
-          voteBtn.textContent = `Vote (${count})`;
+          voteBtn.textContent = `Vote (${binState.votes[key] ?? 0})`;
         }
       });
+    } finally {
+      queueMicrotask(() => { isSyncing = false; });
     }
+  }
 
-    async function fetchBin() {
-      const res = await fetch(`${BIN_URL}/latest`, {
-        headers: { "X-Master-Key": JSONBIN_CONFIG.apiKey }
-      });
-      if (!res.ok) throw new Error(`JSONBin GET failed: ${res.status}`);
-      const json = await res.json();
-      const rec = json.record || {};
-      return {
-        likes: rec.likes && typeof rec.likes === "object" ? rec.likes : {},
-        votes: rec.votes && typeof rec.votes === "object" ? rec.votes : {}
-      };
-    }
-
-    async function saveBin(nextState) {
-      const res = await fetch(BIN_URL, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          "X-Master-Key": JSONBIN_CONFIG.apiKey
-        },
-        body: JSON.stringify(nextState)
-      });
-      if (!res.ok) throw new Error(`JSONBin PUT failed: ${res.status}`);
-      return nextState;
-    }
-
-    async function syncRowsWithBin() {
-      try {
-        const current = await fetchBin();
-        const keys = getAllTableSongKeys();
-        let changed = false;
-
-        keys.forEach((key) => {
-          if (typeof current.likes[key] !== "number") {
-            current.likes[key] = 0;
-            changed = true;
-          }
-          if (typeof current.votes[key] !== "number") {
-            current.votes[key] = 0;
-            changed = true;
-          }
-        });
-
-        binState = changed ? await saveBin(current) : current;
-        renderCounts();
-      } catch (err) {
-        console.error("Failed to sync with JSONBin:", err);
-      }
-    }
-
-    async function like(btnOrKey) {
-      const key = typeof btnOrKey === "string" ? btnOrKey : getSongKey(btnOrKey || (window.event && window.event.target));
-      if (!key) return;
-      try {
-        const current = await fetchBin();
-        current.likes[key] = (current.likes[key] || 0) + 1;
-        binState = await saveBin(current);
-        renderCounts();
-      } catch (err) {
-        console.error("Failed to like song:", err);
-      }
-    }
-
-    async function vote(btnOrKey) {
-      const key = typeof btnOrKey === "string" ? btnOrKey : getSongKey(btnOrKey || (window.event && window.event.target));
-      if (!key) return;
-      try {
-        const current = await fetchBin();
-        current.votes[key] = (current.votes[key] || 0) + 1;
-        binState = await saveBin(current);
-        renderCounts();
-      } catch (err) {
-        console.error("Failed to vote for song:", err);
-      }
-    }
-
-    function requestClose() {
-      const payload = { source: "penguinpiano-songs", action: "close" };
-      if (window.parent && window.parent !== window) {
-        window.parent.postMessage(payload, "*");
-        try {
-          window.parent.postMessage(payload, TARGET_ORIGIN);
-        } catch (_) {}
-      }
-      if (window.top && window.top !== window && window.top !== window.parent) {
-        window.top.postMessage(payload, "*");
-        try {
-          window.top.postMessage(payload, TARGET_ORIGIN);
-        } catch (_) {}
-      }
-    }
-
-    document.getElementById("back-btn").addEventListener("click", requestClose);
-    window.addEventListener("DOMContentLoaded", syncRowsWithBin);
-
-    // Automatically sync new rows added dynamically to the table
-    const tableObserver = new MutationObserver(() => {
-      syncRowsWithBin();
+  async function fetchBin() {
+    const res = await fetch(`${BIN_URL}/latest`, {
+      headers: { "X-Master-Key": JSONBIN_CONFIG.apiKey }
     });
-    document.querySelectorAll("table").forEach((tbl) => {
-      tableObserver.observe(tbl, { childList: true, subtree: true });
+    if (!res.ok) throw new Error(`JSONBin GET failed: ${res.status}`);
+    const json = await res.json();
+    const rec = json.record || {};
+    return {
+      likes: rec.likes && typeof rec.likes === "object" ? rec.likes : {},
+      votes: rec.votes && typeof rec.votes === "object" ? rec.votes : {}
+    };
+  }
+
+  async function saveBin(nextState) {
+    const res = await fetch(BIN_URL, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Master-Key": JSONBIN_CONFIG.apiKey
+      },
+      body: JSON.stringify(nextState)
     });
-  </script>
+    if (!res.ok) throw new Error(`JSONBin PUT failed: ${res.status}`);
+    return nextState;
+  }
+
+  async function syncRowsWithBin() {
+    if (isSyncing) return;
+    isSyncing = true;
+    try {
+      const current = await fetchBin();
+      const keys = getAllTableSongKeys();
+      let changed = false;
+
+      for (const key of keys) {
+        if (typeof current.likes[key] !== "number") {
+          current.likes[key] = 0;
+          changed = true;
+        }
+        if (typeof current.votes[key] !== "number") {
+          current.votes[key] = 0;
+          changed = true;
+        }
+      }
+
+      binState = changed ? await saveBin(current) : current;
+      renderCounts();
+    } catch (err) {
+      console.error("Failed to sync with JSONBin:", err);
+    } finally {
+      isSyncing = false;
+    }
+  }
+
+  async function mutateCounter(btnOrKey, field) {
+    const key = typeof btnOrKey === "string" ? btnOrKey : getSongKey(btnOrKey);
+    const btn = typeof btnOrKey === "object" && btnOrKey ? btnOrKey : null;
+    if (!key) return;
+    if (btn) btn.disabled = true;
+    try {
+      const current = await fetchBin();
+      current[field][key] = (current[field][key] || 0) + 1;
+      binState = await saveBin(current);
+      renderCounts();
+    } catch (err) {
+      console.error(`Failed to update ${field}:`, err);
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  const like = (btnOrKey) => mutateCounter(btnOrKey, "likes");
+  const vote = (btnOrKey) => mutateCounter(btnOrKey, "votes");
+
+  function requestClose() {
+    const payload = { source: "penguinpiano-songs", action: "close" };
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage(payload, "*");
+      try { window.parent.postMessage(payload, TARGET_ORIGIN); } catch (_) {}
+    }
+    if (window.top && window.top !== window && window.top !== window.parent) {
+      window.top.postMessage(payload, "*");
+      try { window.top.postMessage(payload, TARGET_ORIGIN); } catch (_) {}
+    }
+  }
+
+  document.getElementById("back-btn").addEventListener("click", requestClose);
+  window.addEventListener("DOMContentLoaded", syncRowsWithBin);
+
+  const tableObserver = new MutationObserver(() => {
+    if (isSyncing) return;
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(syncRowsWithBin, 250);
+  });
+  document.querySelectorAll("table").forEach((tbl) => {
+    tableObserver.observe(tbl, { childList: true });
+  });
+</script>
 </body>
 </html>
