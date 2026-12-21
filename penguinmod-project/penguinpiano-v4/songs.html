@@ -509,7 +509,7 @@
     }
 
     function requestClose() {
-      const payload = { source: "penguinpiano-help", action: "close" };
+      const payload = { source: "penguinpiano-songs", action: "close" };
       if (window.parent && window.parent !== window) {
         window.parent.postMessage(payload, "*");
         try {
