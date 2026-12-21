@@ -366,9 +366,49 @@
   };
 
   const BIN_URL = `${JSONBIN_CONFIG.baseUrl}/${JSONBIN_CONFIG.binId}`;
+  const STORAGE_KEY = `pp_songs_counts_${JSONBIN_CONFIG.binId}`;
+
   let binState = { likes: {}, votes: {} };
-  let isSyncing = false;
+  let queue = Promise.resolve();
   let syncTimer = null;
+
+  function loadLocalState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return { likes: {}, votes: {} };
+      const parsed = JSON.parse(raw);
+      return {
+        likes: parsed && typeof parsed.likes === "object" ? parsed.likes : {},
+        votes: parsed && typeof parsed.votes === "object" ? parsed.votes : {}
+      };
+    } catch (_) {
+      return { likes: {}, votes: {} };
+    }
+  }
+
+  function saveLocalState(state) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+  }
+
+  function setStatus(msg, isError = false) {
+    let el = document.getElementById("sync-status");
+    if (!el) {
+      const content = document.querySelector(".content-area");
+      if (!content) return;
+      el = document.createElement("div");
+      el.id = "sync-status";
+      el.style.cssText = "margin-bottom:12px;padding:8px 12px;border-radius:6px;font-size:14px;display:none;";
+      content.prepend(el);
+    }
+    if (!msg) {
+      el.style.display = "none";
+      return;
+    }
+    el.textContent = msg;
+    el.style.display = "block";
+    el.style.background = isError ? "rgba(180, 28, 48, 0.85)" : "rgba(0, 102, 214, 0.55)";
+    el.style.border = isError ? "1px solid #ff8a9b" : "1px solid #7ad0ff";
+  }
 
   function sanitizeFilenamePart(value) {
     return value.replace(/[\\/:*?"<>|]+/g, "_").trim() || "song";
@@ -415,30 +455,34 @@
   }
 
   function renderCounts() {
-    isSyncing = true;
+    document.querySelectorAll("table tr").forEach((row) => {
+      const key = getSongKey(row);
+      if (!key) return;
+      const likeCountEl = row.querySelector(".like-count");
+      if (likeCountEl) {
+        likeCountEl.textContent = String(binState.likes[key] ?? 0);
+      }
+      const voteBtn = row.querySelector('button[onclick*="vote"]');
+      if (voteBtn) {
+        voteBtn.textContent = `Vote (${binState.votes[key] ?? 0})`;
+      }
+    });
+  }
+
+  async function parseJsonBinError(res, verb) {
+    let detail = "";
     try {
-      document.querySelectorAll("table tr").forEach((row) => {
-        const key = getSongKey(row);
-        if (!key) return;
-        const likeCountEl = row.querySelector(".like-count");
-        if (likeCountEl) {
-          likeCountEl.textContent = String(binState.likes[key] ?? 0);
-        }
-        const voteBtn = row.querySelector('button[onclick*="vote"]');
-        if (voteBtn) {
-          voteBtn.textContent = `Vote (${binState.votes[key] ?? 0})`;
-        }
-      });
-    } finally {
-      queueMicrotask(() => { isSyncing = false; });
-    }
+      const body = await res.text();
+      detail = body ? `: ${body.slice(0, 160)}` : "";
+    } catch (_) {}
+    return new Error(`JSONBin ${verb} failed (${res.status})${detail}`);
   }
 
   async function fetchBin() {
     const res = await fetch(`${BIN_URL}/latest`, {
       headers: { "X-Master-Key": JSONBIN_CONFIG.apiKey }
     });
-    if (!res.ok) throw new Error(`JSONBin GET failed: ${res.status}`);
+    if (!res.ok) throw await parseJsonBinError(res, "GET");
     const json = await res.json();
     const rec = json.record || {};
     return {
@@ -456,53 +500,75 @@
       },
       body: JSON.stringify(nextState)
     });
-    if (!res.ok) throw new Error(`JSONBin PUT failed: ${res.status}`);
+    if (!res.ok) throw await parseJsonBinError(res, "PUT");
     return nextState;
   }
 
-  async function syncRowsWithBin() {
-    if (isSyncing) return;
-    isSyncing = true;
-    try {
-      const current = await fetchBin();
-      const keys = getAllTableSongKeys();
-      let changed = false;
-
-      for (const key of keys) {
-        if (typeof current.likes[key] !== "number") {
-          current.likes[key] = 0;
-          changed = true;
-        }
-        if (typeof current.votes[key] !== "number") {
-          current.votes[key] = 0;
-          changed = true;
-        }
-      }
-
-      binState = changed ? await saveBin(current) : current;
-      renderCounts();
-    } catch (err) {
-      console.error("Failed to sync with JSONBin:", err);
-    } finally {
-      isSyncing = false;
-    }
+  function enqueue(fn) {
+    queue = queue.then(fn, fn);
+    return queue;
   }
 
-  async function mutateCounter(btnOrKey, field) {
+  function syncRowsWithBin() {
+    return enqueue(async () => {
+      const keys = getAllTableSongKeys();
+      binState = loadLocalState();
+      renderCounts();
+
+      try {
+        const current = await fetchBin();
+        let changed = false;
+        for (const key of keys) {
+          if (typeof current.likes[key] !== "number") {
+            current.likes[key] = binState.likes[key] ?? 0;
+            changed = true;
+          }
+          if (typeof current.votes[key] !== "number") {
+            current.votes[key] = binState.votes[key] ?? 0;
+            changed = true;
+          }
+        }
+        binState = changed ? await saveBin(current) : current;
+        saveLocalState(binState);
+        setStatus("");
+        renderCounts();
+      } catch (err) {
+        console.error("Failed to sync with JSONBin:", err);
+        setStatus(`Cloud sync unavailable (${err.message}). Showing local counts.`, true);
+      }
+    });
+  }
+
+  function mutateCounter(btnOrKey, field) {
     const key = typeof btnOrKey === "string" ? btnOrKey : getSongKey(btnOrKey);
     const btn = typeof btnOrKey === "object" && btnOrKey ? btnOrKey : null;
-    if (!key) return;
-    if (btn) btn.disabled = true;
-    try {
-      const current = await fetchBin();
-      current[field][key] = (current[field][key] || 0) + 1;
-      binState = await saveBin(current);
+    if (!key) return Promise.resolve();
+
+    return enqueue(async () => {
+      if (btn) btn.disabled = true;
+      binState.likes = binState.likes || {};
+      binState.votes = binState.votes || {};
+      binState[field][key] = (binState[field][key] || 0) + 1;
+      saveLocalState(binState);
       renderCounts();
-    } catch (err) {
-      console.error(`Failed to update ${field}:`, err);
-    } finally {
-      if (btn) btn.disabled = false;
-    }
+
+      try {
+        const latest = await fetchBin();
+        latest[field][key] = Math.max(
+          (latest[field][key] || 0) + 1,
+          binState[field][key] || 0
+        );
+        binState = await saveBin(latest);
+        saveLocalState(binState);
+        setStatus("");
+        renderCounts();
+      } catch (err) {
+        console.error(`Failed to update ${field}:`, err);
+        setStatus(`Saved locally only (${err.message}).`, true);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    });
   }
 
   const like = (btnOrKey) => mutateCounter(btnOrKey, "likes");
@@ -523,13 +589,16 @@
   document.getElementById("back-btn").addEventListener("click", requestClose);
   window.addEventListener("DOMContentLoaded", syncRowsWithBin);
 
-  const tableObserver = new MutationObserver(() => {
-    if (isSyncing) return;
+  const tableObserver = new MutationObserver((mutations) => {
+    const addedRows = mutations.some((m) =>
+      Array.from(m.addedNodes).some((n) => n.nodeName === "TR")
+    );
+    if (!addedRows) return;
     clearTimeout(syncTimer);
     syncTimer = setTimeout(syncRowsWithBin, 250);
   });
-  document.querySelectorAll("table").forEach((tbl) => {
-    tableObserver.observe(tbl, { childList: true });
+  document.querySelectorAll("table, tbody").forEach((el) => {
+    tableObserver.observe(el, { childList: true });
   });
 </script>
 </body>
