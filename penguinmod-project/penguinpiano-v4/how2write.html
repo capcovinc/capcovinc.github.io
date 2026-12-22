@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>How to write music?</title>
+  <title>FAQ — PenguinPiano v4.0.1</title>
   <style>
     *, *::before, *::after {
       box-sizing: border-box;
@@ -28,7 +28,6 @@
       min-height: 100vh;
     }
 
-    /* Header Bar */
     .header {
       position: relative;
       height: 76px;
@@ -50,7 +49,7 @@
       align-items: center;
       justify-content: center;
       color: #ffffff;
-      font-size: 50px;
+      font-size: 46px;
       font-weight: 500;
       line-height: 1;
       flex-shrink: 0;
@@ -59,7 +58,7 @@
     }
 
     .help-badge span {
-      transform: translateX(-4px);
+      transform: translateX(-3px);
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
     }
 
@@ -91,132 +90,191 @@
       display: block;
     }
 
-    .back-btn:hover {
-      filter: brightness(1.1);
-    }
+    .back-btn:hover { filter: brightness(1.1); }
+    .back-btn:active { transform: scale(0.95); }
 
-    .back-btn:active {
-      transform: scale(0.95);
-    }
-
-    /* Main Content Area */
     .content-area {
       flex: 1;
       width: 100%;
-      padding: 14px 24px 24px 16px;
+      padding: 16px 24px 28px 20px;
+      display: grid;
+      gap: 12px;
+      align-content: start;
     }
 
-    .text-content {
-      width: 100%;
-      color: #ffffff;
+    details {
+      background: rgba(0, 16, 56, 0.72);
+      border: 1px solid rgba(122, 208, 255, 0.32);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    details[open] {
+      border-color: rgba(122, 208, 255, 0.75);
+      background: rgba(0, 29, 102, 0.78);
+    }
+
+    summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 13px 16px;
       font-size: 20px;
-      line-height: 1.3;
-      letter-spacing: -0.25px;
-      font-weight: 400;
+      font-weight: 500;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      user-select: none;
     }
 
-    .text-content p {
-      margin: 0;
-    }
+    summary::-webkit-details-marker { display: none; }
 
-    .text-content a {
+    summary::after {
+      content: "+";
       color: #7ad0ff;
-      text-decoration: underline;
+      font-size: 24px;
+      line-height: 1;
+      flex-shrink: 0;
     }
 
-    .text-content .spacer {
-      height: 1.2em;
+    details[open] summary::after { content: "−"; }
+
+    .faq-body {
+      padding: 12px 16px 14px;
+      border-top: 1px solid rgba(122, 208, 255, 0.2);
+      font-size: 18px;
+      line-height: 1.42;
+      color: #e6f0ff;
+    }
+
+    .faq-body ul {
+      padding-left: 22px;
+    }
+
+    .faq-body li + li {
+      margin-top: 4px;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      background: rgba(0, 162, 255, 0.2);
+      border: 1px solid rgba(122, 208, 255, 0.35);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 0.9em;
     }
 
     @media (max-width: 720px) {
-      .header {
-        height: 58px;
-      }
-
-      .help-badge {
-        width: 52px;
-        font-size: 38px;
-      }
-
-      .header-title {
-        font-size: 24px;
-      }
-
-      .back-btn {
-        width: 40px;
-        height: 40px;
-        margin-right: 10px;
-      }
-
-      .content-area {
-        padding: 12px 16px;
-      }
-
-      .text-content {
-        font-size: 16px;
-      }
+      .header { height: 58px; }
+      .help-badge { width: 52px; font-size: 34px; }
+      .header-title { font-size: 24px; }
+      .back-btn { width: 40px; height: 40px; margin-right: 10px; }
+      .content-area { padding: 12px 14px 20px; }
+      summary { font-size: 16px; }
+      .faq-body { font-size: 15px; }
     }
   </style>
 </head>
 <body>
   <div class="header">
     <div class="help-badge"><span>?</span></div>
-    <div class="header-title">How to write music?</div>
+    <div class="header-title">FAQ</div>
     <button id="back-btn" class="back-btn" type="button" aria-label="Back">
-      <svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="34" height="34" viewBox="0,0,34,34" aria-hidden="true"><defs><linearGradient x1="420" y1="164" x2="420" y2="196" gradientUnits="userSpaceOnUse" id="color-1"><stop offset="0" stop-color="#8a8a8a"/><stop offset="1" stop-color="#242424"/></linearGradient><linearGradient x1="420" y1="172.00697" x2="420" y2="187.99303" gradientUnits="userSpaceOnUse" id="color-2"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#808080"/></linearGradient><linearGradient x1="420.09707" y1="166.95833" x2="420.09707" y2="179.78809" gradientUnits="userSpaceOnUse" id="color-3"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs><g transform="translate(-403,-163)"><g stroke-miterlimit="10"><path d="M404,180c0,-8.83656 7.16344,-16 16,-16c8.83656,0 16,7.16344 16,16c0,8.83656 -7.16344,16 -16,16c-8.83656,0 -16,-7.16344 -16,-16z" fill="url(#color-1)" stroke="#000000" stroke-width="2"/><path d="M427.56676,183.19721h-7.14049v4.79582l-7.99303,-7.99303l7.99303,-7.99303v4.79582h7.14049z" fill="url(#color-2)" stroke="none" stroke-width="0"/><path d="M410.29623,173.37321c0,-3.54284 4.38798,-6.41488 9.80084,-6.41488c5.41286,0 9.80084,2.87204 9.80084,6.41488c0,3.54284 -4.38798,6.41488 -9.80084,6.41488c-5.41286,0 -9.80084,-2.87204 -9.80084,-6.41488z" fill="url(#color-3)" stroke="none" stroke-width="0" style="mix-blend-mode: overlay"/></g></g></svg>
+      <svg version="1.1" xmlns="http://www.w3.org/2000/svg" width="34" height="34" viewBox="0,0,34,34" aria-hidden="true">
+        <defs>
+          <linearGradient x1="420" y1="164" x2="420" y2="196" gradientUnits="userSpaceOnUse" id="color-1">
+            <stop offset="0" stop-color="#8a8a8a"/>
+            <stop offset="1" stop-color="#242424"/>
+          </linearGradient>
+          <linearGradient x1="420" y1="172.00697" x2="420" y2="187.99303" gradientUnits="userSpaceOnUse" id="color-2">
+            <stop offset="0" stop-color="#ffffff"/>
+            <stop offset="1" stop-color="#808080"/>
+          </linearGradient>
+          <linearGradient x1="420.09707" y1="166.95833" x2="420.09707" y2="179.78809" gradientUnits="userSpaceOnUse" id="color-3">
+            <stop offset="0" stop-color="#ffffff"/>
+            <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <g transform="translate(-403,-163)">
+          <g stroke-miterlimit="10">
+            <path d="M404,180c0,-8.83656 7.16344,-16 16,-16c8.83656,0 16,7.16344 16,16c0,8.83656 -7.16344,16 -16,16c-8.83656,0 -16,-7.16344 -16,-16z" fill="url(#color-1)" stroke="#000000" stroke-width="2"/>
+            <path d="M427.56676,183.19721h-7.14049v4.79582l-7.99303,-7.99303l7.99303,-7.99303v4.79582h7.14049z" fill="url(#color-2)" stroke="none" stroke-width="0"/>
+            <path d="M410.29623,173.37321c0,-3.54284 4.38798,-6.41488 9.80084,-6.41488c5.41286,0 9.80084,2.87204 9.80084,6.41488c0,3.54284 -4.38798,6.41488 -9.80084,6.41488c-5.41286,0 -9.80084,-2.87204 -9.80084,-6.41488z" fill="url(#color-3)" stroke="none" stroke-width="0" style="mix-blend-mode: overlay"/>
+          </g>
+        </g>
+      </svg>
     </button>
   </div>
 
   <div class="content-area">
-    <div class="text-content">
-      <p>Writing music in PenguinPiano is actually simple.</p>
-      <div class="spacer"></div>
-      <p>Each symbol on the piano represents a note. Click the save button, and type symbols in the text area</p>
-      <p>to play notes sequentially.</p>
-      <p>Example: "t" plays the middle C note.</p>
-      <p>To play multiple notes at once, wrap them in square brackets.</p>
-      <p>Example: "[135]" makes a C major chord.</p>
-      <p>To switch instruments in the middle of your song, wrap them in front and back slashes.</p>
-      <p>Example: "/2\" switches to Electric Piano.</p>
-      <p>To put a break in your song, wrap them in less-than and greater-than symbols, like an HTML tag. This feature is in MS for precision.</p>
-      <p>Example: "&lt;500&gt;" makes a 1/2 second rest.</p>
-      <p>Type space for a 0.1 second rest. However, this feature is deprecated; we reccomend using the PNPIE (PNPI Extended) &lt;&gt; block.</p>
-      <div class="spacer"></div>
-      <p>If you make a good song, it will possibly be featured in the next update!</p>
-      <p>You can also upload the code in a .pnpi file (for example, mysong.pnpi).</p>
-      <div class="spacer"></div>
-      <p>HOW TO GET YOUR SONG FEATURED:</p>
-      <p>Submit your code as an attachment or the content body via email to 244109309+capcovinc@users.</p>
-      <p>noreply.github.com and make sure it has a version number. This makes it possible for me to</p>
-      <p>know when to update the code. Note: You have to reply to your email if you want to update the song.</p>
-      <p>If your project gets 12 or more votes, it will go in the song library!</p>
-      <div class="spacer"></div>
-      <p>HOW TO VOTE ON A SONG</p>
-      <p>Click <a href="songs.html">here</a> to vote on your favorite song then click "Vote" once it is in the page. Some</p>
-      <p>tracks may need some time. Then, if the project gets 12 or more votes, it will go in the song library!</p>
-    </div>
+    <details open>
+      <summary>What is new in PenguinPiano v4.0.1?</summary>
+      <div class="faq-body">
+        <p>Faster playback using expandable <code>else if</code> routing, this <code>faq</code> modal view, the metronome <strong>Legacy Timing</strong> toggle (<code>cloneid = 3</code>), and iframe close/sync fixes.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Why is my song playing faster than older versions?</summary>
+      <div class="faq-body">
+        <p>PenguinPiano v4 uses newer PenguinMod blocks, so the engine is more responsive. Click <strong>Legacy Timing</strong> (the clock icon) in Free Play to restore older pacing.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>How does Legacy Song Timing work?</summary>
+      <div class="faq-body">
+        <p>Toggle the metronome button in Free Play to switch the global <code>legacy timing</code> variable between <code>0</code> (v4 speed) and <code>1</code> (adds a <code>0.01s</code> delay per step in <code>read piano code</code>). Returning to <code>title</code> resets it to <code>0</code>.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>How do I write chords, waits, drums, and instruments?</summary>
+      <div class="faq-body">
+        <ul>
+          <li><code>[keys]</code> — play keys together as a chord</li>
+          <li><code>&lt;ms&gt;</code> — pause for a break in milliseconds</li>
+          <li><code>{drum}</code> — play a drum hit</li>
+          <li><code>/id\</code> — switch instrument ID (for example, <code>4</code> for Guitar)</li>
+        </ul>
+      </div>
+    </details>
+
+    <details>
+      <summary>How do I load or export .pnpi files?</summary>
+      <div class="faq-body">
+        <p>Open <strong>Free Play</strong>, click the save/input button, and paste piano code into the Text Area or select <strong>Upload Piano Code</strong> to pick a <code>.pnpi</code> file.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Why aren't my Songs votes saving right away?</summary>
+      <div class="faq-body">
+        <p><code>songs.html</code> syncs with JSONBin and queues offline/failed mutations locally so your vote isn't lost and retries automatically.</p>
+      </div>
+    </details>
   </div>
 
   <script>
     const TARGET_ORIGIN = "https://capcovinc.github.io";
 
     function requestClose() {
-      const payload = { source: "penguinpiano-help", action: "close" };
+      const payload = { source: "penguinpiano-faq", action: "close" };
       if (window.parent && window.parent !== window) {
         window.parent.postMessage(payload, "*");
-        try {
-          window.parent.postMessage(payload, TARGET_ORIGIN);
-        } catch (_) {}
+        try { window.parent.postMessage(payload, TARGET_ORIGIN); } catch (_) {}
       }
       if (window.top && window.top !== window && window.top !== window.parent) {
         window.top.postMessage(payload, "*");
-        try {
-          window.top.postMessage(payload, TARGET_ORIGIN);
-        } catch (_) {}
+        try { window.top.postMessage(payload, TARGET_ORIGIN); } catch (_) {}
       }
     }
 
     document.getElementById("back-btn").addEventListener("click", requestClose);
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") requestClose();
+    });
   </script>
 </body>
 </html>
