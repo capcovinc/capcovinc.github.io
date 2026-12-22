@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PenguinPiano v4.0.1 — FAQ</title>
+  <style>
+    :root {
+      --bg: #050b1f;
+      --panel: #0b1636;
+      --panel-hover: #10214f;
+      --border: rgba(125, 178, 255, 0.22);
+      --text: #eef4ff;
+      --muted: #9fb4db;
+      --accent: #4da3ff;
+      --accent-soft: rgba(77, 163, 255, 0.16);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #0d2052 0%, var(--bg) 62%);
+      color: var(--text);
+      padding: 24px 28px 40px;
+    }
+
+    .wrap {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 1.55rem;
+      letter-spacing: 0.01em;
+    }
+
+    .title-group p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    #back-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+      white-space: nowrap;
+    }
+
+    #back-btn:hover { background: var(--panel-hover); }
+    #back-btn:active { transform: scale(0.98); }
+
+    .faq-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    details {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+    }
+
+    details[open] {
+      border-color: rgba(77, 163, 255, 0.5);
+      background: linear-gradient(180deg, var(--panel-hover) 0%, var(--panel) 100%);
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 650;
+      font-size: 1rem;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    summary::-webkit-details-marker { display: none; }
+
+    summary::after {
+      content: "+";
+      color: var(--accent);
+      font-size: 1.25rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    details[open] summary::after { content: "−"; }
+
+    details p, details ul {
+      margin: 10px 0 0;
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 0.94rem;
+    }
+
+    details ul { padding-left: 20px; }
+
+    code {
+      background: var(--accent-soft);
+      color: #cfe6ff;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.88em;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="title-group">
+        <h1>PenguinPiano v4.0.1 FAQ</h1>
+        <p>Controls, <code>.pnpi</code> syntax, Legacy Timing, and Songs voting</p>
+      </div>
+      <button id="back-btn" type="button">← Back</button>
+    </header>
+
+    <main class="faq-list">
+      <details open>
+        <summary>What is new in v4.0.1?</summary>
+        <p>Faster playback using expandable <code>else if</code> routing, the <code>faq</code> modal view, and the metronome <strong>Legacy Timing</strong> toggle (<code>cloneid = 3</code>) for older song pacing.</p>
+      </details>
+
+      <details>
+        <summary>Why is my song playing faster than older versions?</summary>
+        <p>That's because PenguinPiano v4 uses newer PenguinMod blocks, so the engine is more responsive, thus the fastness. Click on the <strong>Legacy Timing</strong> (the clock icon) to solve it.</p>
+      </details>
+
+      <details>
+        <summary>How does Legacy Song Timing work?</summary>
+        <p>Toggle the metronome button in Free Play to switch <code>legacy timing</code> between <code>0</code> (v4 speed) and <code>1</code> (adds a <code>0.01s</code> step delay in <code>read piano code</code>). Returning to <code>title</code> resets it to <code>0</code>.</p>
+      </details>
+
+      <details>
+        <summary>How do I write chords, waits, drums, and instruments?</summary>
+        <ul>
+          <li><code>[keys]</code> — play a chord together</li>
+          <li><code>&lt;ms&gt;</code> — pause for a duration in milliseconds</li>
+          <li><code>{drum}</code> — trigger a drum hit</li>
+          <li><code>/code\</code> — switch instrument ID (for example, <code>4</code> for Guitar)</li>
+        </ul>
+      </details>
+
+      <details>
+        <summary>How do I load or export .pnpi files?</summary>
+        <p>Open <strong>Free Play</strong>, click the Save/Load button, and either paste piano code into the Text Area or choose <strong>Upload Piano Code</strong> to pick a <code>.pnpi</code> text file.</p>
+      </details>
+
+      <details>
+        <summary>Why aren't my Songs votes saving right away?</summary>
+        <p><code>songs.html</code> syncs with JSONBin and queues offline/failed mutations in local storage so your UI stays responsive and retries when connectivity recovers.</p>
+      </details>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      function requestClose() {
+        const payload = { action: "close", source: "penguinpiano-faq" };
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage(payload, "*");
+          }
+        } catch (_) {}
+        try {
+          if (window.top && window.top !== window && window.top !== window.parent) {
+            window.top.postMessage(payload, "*");
+          }
+        } catch (_) {}
+      }
+
+      document.getElementById("back-btn").addEventListener("click", requestClose);
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") requestClose();
+      });
+    })();
+  </script>
+</body>
+</html>
